@@ -4,6 +4,7 @@ import { Button } from "../../shared/components/button";
 import { FormErrors } from "../../shared/components/form-errors";
 import { form, FormField, minLength, required, validate } from "@angular/forms/signals";
 import { FormsModule } from "@angular/forms";
+import { registerSchema } from "./register-schema";
 
 @Component({
   selector: "app-register",
@@ -117,45 +118,9 @@ export class Register {
     password:'',
     confirmPassword: ''
   });
-registerForm = form(this.registerModel, (rootPath) => {
-  required(rootPath.username, {
-    message: 'Username is required'
-  });
 
-  required(rootPath.emailAddress, {
-    message: 'Email address is required'
-  });
 
-  required(rootPath.password, {
-    message: 'Password is required'
-  });
-
-  minLength(rootPath.password, 6, {
-    message: 'Password must be at least 6 characters long'
-  });
-
-  required(rootPath.confirmPassword, {
-    message: 'Confirm Password is required'
-  });
-
-  minLength(rootPath.confirmPassword, 6, {
-    message: 'Confirm Password must be at least 6 characters long'
-  });
-
-  validate(rootPath.confirmPassword, ({ value, valueOf }) => {
-    const confirmPassword = value();
-    const password = valueOf(rootPath.password);
-
-    if (confirmPassword !== password) {
-      return {
-        kind: 'passwordMismatch',
-        message: 'Passwords do not match'
-      };
-    }
-
-    return null;
-  });
-});
+  registerForm = form(this.registerModel, registerSchema);
 
 onSubmit(event: Event){
   event.preventDefault();
