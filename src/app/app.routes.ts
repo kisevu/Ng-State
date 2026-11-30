@@ -1,4 +1,8 @@
 import { Routes } from '@angular/router';
+import { provideState } from '@ngrx/store';
+import { productFeature } from './pages/products/store/product-features';
+import { provideEffects } from '@ngrx/effects';
+import * as productEffect from './pages/products/store/product-effects';
 
 export const routes: Routes = [
 
@@ -17,12 +21,19 @@ export const routes: Routes = [
     canActivate: [],
     children: [
     {
+      path: '',
+      pathMatch: 'full',
+      redirectTo: 'products'
+    },
+    {
       path: 'cart',
       loadComponent: () => import('./pages/cart/cart').then(m => m.Cart)
-    }, 
+    },
     {
       path: 'products',
-      loadComponent: () => import('./pages/products/product').then(m => m.Product)
+      loadComponent: () => import('./pages/products/product').then(m => m.Product),
+      // when we do not want to manage state globally.
+      providers: [provideState(productFeature), provideEffects(productEffect)],
     },
     {
       path: 'profile',
