@@ -6,6 +6,7 @@ import { provideState, provideStore } from '@ngrx/store';
 import { provideEffects } from '@ngrx/effects';
 import * as authEffects from './shared/store/auth-effects';
 import { authFeatures } from './shared/store/auth-feature';
+import { provideNgToast } from 'ng-angular-popup';
 
 export const API_URL = new InjectionToken<string>('API_URL');
 
@@ -21,7 +22,12 @@ export const appConfig: ApplicationConfig = {
     {
       provide: API_URL,
       useValue: 'https://fakestoreapi.com'
-    }
+    },
+    provideNgToast({
+      duration: 2000,
+      position:  'toaster-top-right',
+      minWidth:  250
+    })
   ],
 };
 
