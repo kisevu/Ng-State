@@ -2,7 +2,7 @@ import { minLength, required, schema, validate } from "@angular/forms/signals";
 
 export type RegisterModel = {
 username: string;
-emailAddress: string;
+email: string;
 password: string;
 confirmPassword:string;
 }
@@ -13,7 +13,7 @@ export const registerSchema = schema<RegisterModel>((rootPath) => {
     message: 'Username is required'
   });
 
-  required(rootPath.emailAddress, {
+  required(rootPath.email, {
     message: 'Email address is required'
   });
 

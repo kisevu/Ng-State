@@ -1,9 +1,13 @@
-import { Component, signal } from "@angular/core";
+import { Component, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { Button } from "../../shared/components/button";
 import { form, FormField, minLength, required } from '@angular/forms/signals';
 import { FormsModule } from "@angular/forms";
 import { FormErrors } from "../../shared/components/form-errors";
+import { Store } from "@ngrx/store";
+import { authActions } from "../../shared/store/auth-actions";
+import { authFeatures } from "../../shared/store/auth-feature";
+import { toSignal } from "@angular/core/rxjs-interop";
 
 @Component({
   selector: "app-login",
@@ -76,10 +80,10 @@ import { FormErrors } from "../../shared/components/form-errors";
         <button appButton
         variant="primary"
           type="submit"
-          [disabled]="loginForm().invalid()"
+          [disabled]="loginForm().invalid() || isLoading()"
           class="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
         >
-          Sign in
+          {{ isLoading() ? 'Signing In...' : 'Sign In' }}
         </button>
       </form>
 
@@ -109,10 +113,13 @@ export class Login {
   });
 
 
+  private readonly store =  inject(Store);
+
+  protected readonly isLoading = toSignal(this.store.select(authFeatures.selectIsLoading));
   onSubmit(event: Event){
     event.preventDefault();
     if(this.loginForm().valid()){
-      console.log('Login Data: ', this.loginForm().value());
+      this.store.dispatch(authActions.login(this.loginForm().value()));
     }else{
       console.log('Form is invalid');
     }
