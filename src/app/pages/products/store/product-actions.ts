@@ -8,5 +8,7 @@ export const productActions = createActionGroup({
     load: emptyProps(),
     loadProductsSuccess: props<{ products: Product[]}>(),
     loadProductsFailure: props<{ error: string}>(),
+
+    search: props<{ searchQuery: string}>(),
   },
 });

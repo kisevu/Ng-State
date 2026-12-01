@@ -1,14 +1,18 @@
-import { Component, inject } from "@angular/core";
+import { Component, inject, OnInit, signal } from "@angular/core";
 import { Router, RouterLink, RouterLinkActive } from "@angular/router";
 import { Store } from "@ngrx/store";
 import { MyStorage } from "../../shared/services/storage";
 import { authActions } from "../../shared/store/auth-actions";
 import { Button } from "../../shared/components/button";
 import { LucideAngularModule,LogOut, User, ShoppingCart } from 'lucide-angular';
+import { toSignal } from "@angular/core/rxjs-interop";
+import { productActions } from "../../pages/products/store/product-actions";
+import { productFeature } from "../../pages/products/store/product-features";
+import { FormsModule } from "@angular/forms";
 
 @Component({
   selector: "app-header",
-  imports: [RouterLink, RouterLinkActive, Button, LucideAngularModule],
+  imports: [RouterLink, RouterLinkActive, Button, LucideAngularModule, FormsModule],
   template: `
     <div class="flex min-h-[34px] flex-wrap items-center justify-center gap-x-2 bg-indigo-950 px-4 py-1.5 text-center text-xs tracking-wide text-white">
       <p class="m-0">Kitchen essentials for everyday inspiration.</p>
@@ -16,7 +20,6 @@ import { LucideAngularModule,LogOut, User, ShoppingCart } from 'lucide-angular';
         Explore the collection <span aria-hidden="true">→</span>
       </a>
     </div>
-
     <header class="border-b border-slate-200 bg-white shadow-[0_5px_18px_rgb(23_32_51_/_4%)]">
       <div class="mx-auto grid min-h-[88px] max-w-7xl grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 sm:px-6 lg:grid-cols-[1fr_minmax(240px,430px)_1fr] lg:gap-8 lg:px-8 lg:py-0">
         <a class="flex w-fit items-center gap-2.5 text-slate-900 no-underline" routerLink="/products" aria-label="Kitchen with Confidence home">
@@ -30,7 +33,12 @@ import { LucideAngularModule,LogOut, User, ShoppingCart } from 'lucide-angular';
             <circle cx="10.8" cy="10.8" r="6.8" />
             <path d="m16 16 4 4" />
           </svg>
-          <input class="min-w-0 flex-1 border-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400" type="search" placeholder="Search products..." />
+          <input
+          [ngModel]="searchQuery()"
+          (ngModelChange)="onSearch($event)"
+          class="min-w-0 flex-1 border-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+          type="search"
+          placeholder="Search products..." />
           <span class="hidden whitespace-nowrap text-xs text-slate-400 xl:inline">Find something you love</span>
         </label>
 
@@ -83,7 +91,7 @@ import { LucideAngularModule,LogOut, User, ShoppingCart } from 'lucide-angular';
     </header>
   `
 })
-export class Header {
+export class Header implements OnInit {
   private readonly store = inject(Store);
   private readonly storage = inject(MyStorage);
   private readonly router = inject(Router);
@@ -94,5 +102,23 @@ export class Header {
     this.storage.removeItem("ngrxstore_token");
     this.store.dispatch(authActions.logout());
     void this.router.navigateByUrl("/login");
+  }
+
+  protected readonly products = toSignal(this.store.select(productFeature.selectFilteredProducts), { initialValue: [] });
+  protected readonly loading = toSignal(this.store.select(productFeature.selectLoading), { initialValue: false });
+  protected readonly error = toSignal(this.store.select(productFeature.selectError), { initialValue: null });
+
+  protected searchQuery = signal('');
+
+  protected onSearch(query: string) : void {
+    this.store.dispatch(productActions.search({ searchQuery:query }));
+  }
+
+  ngOnInit(): void {
+    this.reloadProducts();
+  }
+
+  protected reloadProducts(): void {
+    this.store.dispatch(productActions.load());
   }
 }

@@ -70,7 +70,7 @@ import { ProductCard } from "../../core/components/product-card";
 export class Product implements OnInit {
 
   private readonly store = inject(Store);
-  protected readonly products = toSignal(this.store.select(productFeature.selectProducts), { initialValue: [] });
+  protected readonly products = toSignal(this.store.select(productFeature.selectFilteredProducts), { initialValue: [] });
   protected readonly loading = toSignal(this.store.select(productFeature.selectLoading), { initialValue: false });
   protected readonly error = toSignal(this.store.select(productFeature.selectError), { initialValue: null });
 
