@@ -3,6 +3,8 @@ import { provideState } from '@ngrx/store';
 import { productFeature } from './pages/products/store/product-features';
 import { provideEffects } from '@ngrx/effects';
 import * as productEffect from './pages/products/store/product-effects';
+import { profileFeature } from './pages/profile/store/profile-feature';
+import * as  profileEffects  from './pages/profile/store/profile-effects';
 
 export const routes: Routes = [
 
@@ -37,7 +39,8 @@ export const routes: Routes = [
     },
     {
       path: 'profile',
-      loadComponent: () => import('./pages/profile/profile').then(m => m.Profile)
+      loadComponent: () => import('./pages/profile/profile').then(m => m.Profile),
+      providers: [provideState(profileFeature), provideEffects(profileEffects)],
     }
     ]
   },

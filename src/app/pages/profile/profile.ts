@@ -1,5 +1,14 @@
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { UserProfile } from './type/profile-type';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
+import { Store } from "@ngrx/store";
+import { Mail, MapPin, Phone, User } from "lucide-angular";
+import { profileFeature } from "./store/profile-feature";
+import { profileActions } from "./store/profile-actions";
+import { authFeatures } from "../../shared/store/auth-feature";
+import { take } from "rxjs";
+import { MyStorage } from '../../shared/services/storage';
 
 @Component({
   selector: "app-profile",
@@ -30,18 +39,27 @@ import { RouterLink } from "@angular/router";
           </div>
         </section>
 
-        <div class="grid gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.85fr)]">
+        @if(loading()){
+            <div class="col-span-2 flex items-center justify-center p-12">
+              <div class="animate-spin rounded-full border-4 border-indigo-500 border-t-transparent" role="status">
+                <span class="sr-only">Loading...</span>
+              </div>
+            </div>
+          }@else if(profile()){
+            @let userProfile = profile();
+            <div class="grid gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.85fr)]">
+
           <div class="space-y-6">
             <section class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-900/5 sm:p-7" aria-labelledby="profile-title">
               <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex items-center gap-4">
                   <div class="grid size-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-800 text-xl font-bold text-white shadow-lg shadow-indigo-700/20" aria-hidden="true">
-                    AM
+                    {{ initials(userProfile) }}
                   </div>
                   <div class="min-w-0">
                     <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-indigo-600">Your profile</p>
-                    <h2 id="profile-title" class="m-0 truncate text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Alex Morgan</h2>
-                    <p class="mb-0 mt-1 truncate text-sm text-slate-500">alex.morgan&#64;example.com</p>
+                    <h2 id="profile-title" class="m-0 truncate text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{{ fullName(userProfile) }}</h2>
+                    <p class="mb-0 mt-1 truncate text-sm text-slate-500">{{ userProfile.email }}</p>
                   </div>
                 </div>
                 <span class="inline-flex w-fit items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
@@ -115,15 +133,15 @@ import { RouterLink } from "@angular/router";
               <dl class="mb-0 mt-5 space-y-4">
                 <div class="border-b border-slate-100 pb-4">
                   <dt class="text-xs font-medium text-slate-500">Full name</dt>
-                  <dd class="mb-0 mt-1 text-sm font-semibold text-slate-800">Alex Morgan</dd>
+                  <dd class="mb-0 mt-1 text-sm font-semibold text-slate-800">{{ fullName(userProfile) }}</dd>
                 </div>
                 <div class="border-b border-slate-100 pb-4">
                   <dt class="text-xs font-medium text-slate-500">Email address</dt>
-                  <dd class="mb-0 mt-1 break-all text-sm font-semibold text-slate-800">alex.morgan&#64;example.com</dd>
+                  <dd class="mb-0 mt-1 break-all text-sm font-semibold text-slate-800">{{ userProfile.email }}</dd>
                 </div>
                 <div>
                   <dt class="text-xs font-medium text-slate-500">Phone number</dt>
-                  <dd class="mb-0 mt-1 text-sm font-semibold text-slate-500">Not added</dd>
+                  <dd class="mb-0 mt-1 text-sm font-semibold text-slate-800">{{ userProfile.phone || 'Not added' }}</dd>
                 </div>
               </dl>
             </section>
@@ -141,9 +159,16 @@ import { RouterLink } from "@angular/router";
                   <h2 id="address-title" class="mb-0 mt-1 text-lg font-bold tracking-tight text-slate-900">Address book</h2>
                 </div>
               </div>
-              <p class="mb-0 mt-4 text-sm leading-6 text-slate-600">
-                Add a delivery address at checkout and keep your next order moving smoothly.
-              </p>
+              @if (userProfile.address) {
+                <p class="mb-0 mt-4 text-sm leading-6 text-slate-600">
+                  {{ userProfile.address.number }} {{ userProfile.address.street }}<br />
+                  {{ userProfile.address.city }}, {{ userProfile.address.zipcode }}
+                </p>
+              } @else {
+                <p class="mb-0 mt-4 text-sm leading-6 text-slate-600">
+                  Add a delivery address at checkout and keep your next order moving smoothly.
+                </p>
+              }
               <a class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-amber-900 no-underline transition hover:text-amber-700" routerLink="/products">
                 Find something for your kitchen <span aria-hidden="true">→</span>
               </a>
@@ -156,11 +181,63 @@ import { RouterLink } from "@angular/router";
             </section>
           </aside>
         </div>
+          }
+          @else if(error()){
+            <div class="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
+              <p class="mb-0 text-sm font-semibold text-red-700">{{ error() }}</p>
+            </div>
+          } @else {
+            <div class="rounded-2xl border border-slate-200 bg-white p-6 text-center">
+              <p class="mb-0 text-sm text-slate-600">No profile information is available.</p>
+            </div>
+          }
+
+
       </div>
     </main>
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Profile {
+export class Profile  implements OnInit{
 
+  protected readonly icons = { Mail, Phone, User, MapPin };
+
+  private readonly store = inject(Store);
+
+  protected readonly profile = toSignal(this.store.select(profileFeature.selectProfile));
+  protected readonly loading = toSignal(this.store.select(profileFeature.selectLoading));
+  protected readonly error = toSignal(this.store.select(profileFeature.selectError));
+  protected readonly userId = toSignal(this.store.select(authFeatures.selectUserId));
+
+  private readonly storage = inject(MyStorage);
+
+  // constructor() {
+  //   this.store.select(authFeatures.selectUserId).pipe(take(1)).subscribe((userId) => {
+  //     if (userId !== null) {
+  //       this.store.dispatch(profileActions.loadProfile({ userId }));
+  //     }
+  //   });
+  // }
+
+  ngOnInit(): void {
+      const userId = this.userId() || this.storage.getUserId();
+      if(userId){
+        this.store.dispatch(profileActions.loadProfile({ userId }));
+      }
+  }
+
+  protected fullName(profile: UserProfile): string {
+    const name = [profile.name?.firstname, profile.name?.lastname].filter(Boolean).join(' ');
+    return name || profile.username;
+  }
+
+  protected initials(profile: UserProfile): string {
+    const fullName = this.fullName(profile);
+    return fullName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join('');
+  }
 }

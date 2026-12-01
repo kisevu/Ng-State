@@ -27,9 +27,10 @@ export const authFeatures =  createFeature({
     // so typically we are listening to the actions below and updating the state
     // first action which we will listen is a success
     // Here when we create our auth features, selector is automatically created
-    on(authActions.loginSuccess, (state, { token }) => ({
+    on(authActions.loginSuccess, (state, { token, userId }) => ({
       ...state,
       token,
+      userId,
       isLoading: false
     })),
 
