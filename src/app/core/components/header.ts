@@ -9,6 +9,8 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { productActions } from "../../pages/products/store/product-actions";
 import { productFeature } from "../../pages/products/store/product-features";
 import { FormsModule } from "@angular/forms";
+import { cartFeature } from "../../pages/cart/store/cart-feature";
+import { cartActions } from "../../pages/cart/store/cart-actions";
 
 @Component({
   selector: "app-header",
@@ -51,15 +53,22 @@ import { FormsModule } from "@angular/forms";
             <lucide-icon [img]="icons.User" class="size-4 mr-2"/>
             <span class="hidden sm:inline">Profile</span>
           </a>
-          <a class="inline-flex items-center gap-1.5 whitespace-nowrap py-1 text-sm font-semibold text-slate-600 no-underline transition hover:text-indigo-700" routerLink="/cart" aria-label="Shopping cart">
+          <a class="relative inline-flex items-center gap-1.5 whitespace-nowrap py-1 text-sm font-semibold text-slate-600 no-underline transition hover:text-indigo-700" routerLink="/cart" [attr.aria-label]="'Shopping cart, ' + cartItemCount() + ' items'">
             <!-- <svg class="size-5 stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.7]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 2-1.6L21 8H6" />
               <circle cx="10" cy="20" r="1" />
               <circle cx="18" cy="20" r="1" />
               <app-
             </svg> -->
-            <lucide-icon [img]="icons.ShoppingCart" class="size-4 mr-2"/>
+            <lucide-icon [img]="icons.ShoppingCart" class="mr-1 size-4"/>
             <span class="hidden sm:inline">Cart</span>
+            <span
+              class="absolute -right-2 -top-1 grid size-5 place-items-center rounded-full bg-indigo-600 text-[10px] font-bold leading-none text-white ring-2 ring-white"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {{ cartItemCount() }}
+            </span>
           </a>
           <button
           class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap border-0 bg-transparent py-1 font-sans text-sm font-semibold text-slate-600 transition hover:text-indigo-700"
@@ -108,6 +117,10 @@ export class Header implements OnInit {
   protected readonly loading = toSignal(this.store.select(productFeature.selectLoading), { initialValue: false });
   protected readonly error = toSignal(this.store.select(productFeature.selectError), { initialValue: null });
 
+  protected readonly cartItemCount = toSignal(this.store.select(cartFeature.selectCartCount), {
+    initialValue: 0,
+  });
+
   protected searchQuery = signal('');
 
   protected onSearch(query: string) : void {
@@ -116,6 +129,7 @@ export class Header implements OnInit {
 
   ngOnInit(): void {
     this.reloadProducts();
+    this.store.dispatch(cartActions.load());
   }
 
   protected reloadProducts(): void {

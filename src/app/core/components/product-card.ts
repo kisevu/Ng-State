@@ -58,7 +58,7 @@ import { Product } from "../../pages/products/types/product-type";
             (click)="addToCart.emit(product())"
           >
             <lucide-icon [img]="icons.ShoppingBag" class="size-4" aria-hidden="true" />
-            <span>Add to bag</span>
+            <span>Add to cart</span>
           </button>
         </div>
       </div>

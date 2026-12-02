@@ -45,8 +45,7 @@ import { MyStorage } from '../../shared/services/storage';
                 <span class="sr-only">Loading...</span>
               </div>
             </div>
-          }@else if(profile()){
-            @let userProfile = profile();
+          }@else if (profile(); as userProfile) {
             <div class="grid gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.85fr)]">
 
           <div class="space-y-6">

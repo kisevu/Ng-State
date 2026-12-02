@@ -4,6 +4,9 @@ import { productActions } from "./store/product-actions";
 import { productFeature } from "./store/product-features";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ProductCard } from "../../core/components/product-card";
+import { cartActions } from "../cart/store/cart-actions";
+
+import { Product as ProductType } from "../products/types/product-type";
 
 @Component({
   selector: "app-product",
@@ -59,7 +62,7 @@ import { ProductCard } from "../../core/components/product-card";
         } @else {
           <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             @for (product of products(); track product.id) {
-              <app-product-card [product]="product" />
+              <app-product-card (addToCart)="onAddToCart($event)" [product]="product" />
             }
           </div>
         }
@@ -80,6 +83,10 @@ export class Product implements OnInit {
 
   protected reloadProducts(): void {
     this.store.dispatch(productActions.load());
+  }
+
+  protected onAddToCart(product: ProductType): void {
+    this.store.dispatch(cartActions.addToCart({ product }));
   }
 
 }

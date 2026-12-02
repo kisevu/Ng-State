@@ -16,7 +16,7 @@ export const profileEffects = createEffect(
         )
       })
     )
-  }, 
+  },
   {
     functional: true,
   }

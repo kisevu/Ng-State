@@ -13,8 +13,8 @@ export class ProfileApi {
   private readonly baseApiurl = inject(API_URL);
   private readonly http = inject(HttpClient);
 
-
   getUserProfile(userId: number){
     return this.http.get<UserProfile>(`${this.baseApiurl}/users/${userId}`);
   }
+
 }

@@ -5,6 +5,8 @@ import { provideEffects } from '@ngrx/effects';
 import * as productEffect from './pages/products/store/product-effects';
 import { profileFeature } from './pages/profile/store/profile-feature';
 import * as  profileEffects  from './pages/profile/store/profile-effects';
+import { cartFeature } from './pages/cart/store/cart-feature';
+import * as cartEffects from "./pages/cart/store/cart-effects";
 
 export const routes: Routes = [
 
@@ -21,6 +23,7 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import ('./pages/main-layout').then((m) => m.MainLayout),
     canActivate: [],
+    providers: [provideState(cartFeature), provideEffects(cartEffects)],
     children: [
     {
       path: '',

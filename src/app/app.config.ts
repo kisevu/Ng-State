@@ -33,4 +33,6 @@ export const appConfig: ApplicationConfig = {
   ],
 };
 
+//For Global state sharing, we register here
+
 // https://fakestoreapi.com/auth/login
